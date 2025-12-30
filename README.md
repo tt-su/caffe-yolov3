@@ -2,6 +2,8 @@
 
 A Caffe implementation of YOLOv3/YOLOv4 for object detection on GPU platforms.
 
+English | [简体中文](README_CN.md)
+
 ## Platform
 Tested on:
 - Ubuntu 16.04 LTS with Jetson TX2
