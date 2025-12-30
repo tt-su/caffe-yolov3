@@ -179,6 +179,55 @@ If you want to convert Darknet models to Caffe format:
 
 ## Usage
 
+### YOLOv3 Specific Reproduction Guide
+
+If you need to reproduce **YOLOv3** specifically (rather than YOLOv4), note the following:
+
+#### 1. Choose the Right YOLOv3 Configuration
+The project provides multiple YOLOv3 input size options:
+- `yolov3_416x416.prototxt` - 416x416 input (faster)
+- `yolov3_512x512.prototxt` - 512x512 input (balanced)
+- `yolov3_608x608.prototxt` - 608x608 input (higher accuracy)
+
+#### 2. Download YOLOv3 Model
+Download the `yolov3.caffemodel` file from Baidu Netdisk and place it in the `caffemodel/` directory.
+
+#### 3. YOLOv3 Demo Commands
+```bash
+cd build
+
+# YOLOv3 416x416 input (recommended for real-time detection)
+./x86_64/bin/demo ../prototxt/yolov3_416x416.prototxt ../caffemodel/yolov3.caffemodel ../images/dog.jpg
+
+# YOLOv3 608x608 input (recommended for higher accuracy)
+./x86_64/bin/demo ../prototxt/yolov3_608x608.prototxt ../caffemodel/yolov3.caffemodel ../images/person.jpg
+```
+
+#### 4. YOLOv3 Evaluation Commands
+```bash
+cd build
+
+# Evaluate YOLOv3 on COCO dataset
+./x86_64/bin/eval ../prototxt/yolov3_608x608.prototxt ../caffemodel/yolov3.caffemodel ~/data/coco2017/val2017/
+
+# Then compute mAP
+cd ..
+python coco_eval/coco_eval.py \
+    --gt-json ~/data/coco2017/annotations/instances_val2017.json \
+    --pred-json results/coco_results.json
+```
+
+#### 5. YOLOv3 Variants
+- **YOLOv3-SPP**: Use `yolov3-spp.prototxt` and `yolov3-spp.caffemodel`
+- **YOLOv3-tiny**: Use `yolov3-tiny.prototxt` and `yolov3-tiny.caffemodel` (lightweight version)
+- **MobileNet-YOLOv3**: Use `mobilenet_v1_yolov3.prototxt` or `mobilenet_v2_yolov3.prototxt` (mobile-optimized)
+
+#### 6. Key Differences from YOLOv4
+- YOLOv3 uses Darknet-53 as the backbone
+- YOLOv4 adds improvements like CSPDarknet53, Mish activation, etc.
+- If you only need YOLOv3, **you don't need to download YOLOv4 model files**
+- All other steps (Caffe installation, dataset configuration, etc.) remain **exactly the same**
+
 ### Demo - Single Image Detection
 Run object detection on a single image:
 

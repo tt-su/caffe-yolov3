@@ -179,6 +179,55 @@ mkdir caffemodel
 
 ## 使用方法
 
+### YOLOv3 专门复现指南
+
+如果您需要复现 **YOLOv3** 版本（而不是 YOLOv4），请注意以下要点：
+
+#### 1. 选择合适的 YOLOv3 配置文件
+本项目提供多个 YOLOv3 的输入尺寸选项：
+- `yolov3_416x416.prototxt` - 416x416 输入（速度更快）
+- `yolov3_512x512.prototxt` - 512x512 输入（平衡）
+- `yolov3_608x608.prototxt` - 608x608 输入（精度更高）
+
+#### 2. 下载 YOLOv3 模型
+从百度网盘下载 `yolov3.caffemodel` 文件，放置在 `caffemodel/` 目录中。
+
+#### 3. YOLOv3 演示命令
+```bash
+cd build
+
+# YOLOv3 416x416 输入（推荐用于实时检测）
+./x86_64/bin/demo ../prototxt/yolov3_416x416.prototxt ../caffemodel/yolov3.caffemodel ../images/dog.jpg
+
+# YOLOv3 608x608 输入（推荐用于精度要求高的场景）
+./x86_64/bin/demo ../prototxt/yolov3_608x608.prototxt ../caffemodel/yolov3.caffemodel ../images/person.jpg
+```
+
+#### 4. YOLOv3 评估命令
+```bash
+cd build
+
+# 在 COCO 数据集上评估 YOLOv3
+./x86_64/bin/eval ../prototxt/yolov3_608x608.prototxt ../caffemodel/yolov3.caffemodel ~/data/coco2017/val2017/
+
+# 然后计算 mAP
+cd ..
+python coco_eval/coco_eval.py \
+    --gt-json ~/data/coco2017/annotations/instances_val2017.json \
+    --pred-json results/coco_results.json
+```
+
+#### 5. YOLOv3 变体
+- **YOLOv3-SPP**: 使用 `yolov3-spp.prototxt` 和 `yolov3-spp.caffemodel`
+- **YOLOv3-tiny**: 使用 `yolov3-tiny.prototxt` 和 `yolov3-tiny.caffemodel`（轻量级版本）
+- **MobileNet-YOLOv3**: 使用 `mobilenet_v1_yolov3.prototxt` 或 `mobilenet_v2_yolov3.prototxt`（移动端优化）
+
+#### 6. 与 YOLOv4 的主要区别
+- YOLOv3 使用 Darknet-53 作为骨干网络
+- YOLOv4 增加了 CSPDarknet53、Mish 激活函数等改进
+- 如果只需要复现 YOLOv3，**不需要下载 YOLOv4 的模型文件**
+- 所有其他步骤（Caffe 安装、数据集配置等）**完全相同**
+
 ### 演示 - 单张图像检测
 对单张图像运行目标检测：
 
@@ -329,6 +378,7 @@ sudo apt-get install libopencv-dev
 
 ## 快速开始总结
 
+### YOLOv3 快速开始
 ```bash
 # 1. 安装依赖（Caffe、CUDA、OpenCV）
 # 见"环境要求"部分
@@ -340,15 +390,28 @@ cd caffe-yolov3
 mkdir build && cd build
 cmake .. && make -j6
 
-# 3. 下载模型
+# 3. 下载 YOLOv3 模型
 mkdir ../caffemodel
-# 从百度网盘下载并放置在 caffemodel/ 目录
+# 从百度网盘下载 yolov3.caffemodel 并放置在 caffemodel/ 目录
 
-# 4. 运行演示
+# 4. 运行 YOLOv3 演示
+./x86_64/bin/demo ../prototxt/yolov3_608x608.prototxt ../caffemodel/yolov3.caffemodel ../images/dog.jpg
+
+# 5. 运行 YOLOv3 评估（可选）
+# 首先下载 COCO 数据集
+./x86_64/bin/eval ../prototxt/yolov3_608x608.prototxt ../caffemodel/yolov3.caffemodel ~/data/coco2017/val2017/
+cd ..
+python coco_eval/coco_eval.py --gt-json ~/data/coco2017/annotations/instances_val2017.json --pred-json results/coco_results.json
+```
+
+### YOLOv4 快速开始
+```bash
+# 步骤 1-3 同上
+
+# 4. 运行 YOLOv4 演示
 ./x86_64/bin/demo ../prototxt/yolov4.prototxt ../caffemodel/yolov4.caffemodel ../images/dog.jpg
 
-# 5. 运行评估（可选）
-# 首先下载 COCO 数据集
+# 5. 运行 YOLOv4 评估（可选）
 ./x86_64/bin/eval ../prototxt/yolov4.prototxt ../caffemodel/yolov4.caffemodel ~/data/coco2017/val2017/
 cd ..
 python coco_eval/coco_eval.py --gt-json ~/data/coco2017/annotations/instances_val2017.json --pred-json results/coco_results.json
